@@ -1,0 +1,96 @@
+name: CI/CD Pipeline — PortOps Digital
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      simulate_deploy_failure:
+        description: 'Simulasikan kegagalan health check untuk menguji rollback'
+        required: false
+        default: 'false'
+
+jobs:
+  lint-and-semver:
+    name: 1. Lint & Validasi SemVer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate syntax & SemVer format
+        run: npm run lint:check
+
+  backend-tests:
+    name: 2. Backend Unit & Integration Tests
+    runs-on: ubuntu-latest
+    needs: lint-and-semver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run backend tests with Node v8 coverage
+        run: npm run test:backend
+
+  frontend-tests:
+    name: 3. Frontend Unit & Integration Tests
+    runs-on: ubuntu-latest
+    needs: lint-and-semver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run frontend tests with Node v8 coverage
+        run: npm run test:frontend
+
+  combined-report:
+    name: 4. Generate Actual Test Report
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-tests]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate combined JSON & Markdown test report
+        run: npm run test:report
+      - name: Upload actual test report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: portops-actual-test-report
+          path: |
+            backend/reports/combined-test-report.json
+            docs/LAPORAN_PENGUJIAN.md
+
+  deploy-with-rollback:
+    name: 5. Deploy & Auto-Rollback Verification
+    runs-on: ubuntu-latest
+    needs: combined-report
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare baseline healthy release (v0.9.0)
+        run: |
+          mkdir -p .deployments/releases/v0.9.0
+          echo "0.9.0" > .deployments/releases/v0.9.0/VERSION
+          ln -sfn "$(pwd)/.deployments/releases/v0.9.0" .deployments/current
+      - name: Run deployment with health check & auto-rollback
+        env:
+          SIMULATE_FAIL: ${{ github.event.inputs.simulate_deploy_failure || 'false' }}
+        run: |
+          chmod +x scripts/deploy.sh scripts/rollback.sh
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          ./scripts/deploy.sh "$VERSION"
+      - name: Ensure rollback on failure
+        if: failure()
+        run: |
+          ./scripts/rollback.sh
+          cat .deployments/history.log || true

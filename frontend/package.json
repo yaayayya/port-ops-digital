@@ -1,0 +1,16 @@
+{
+  "name": "port-ops-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Frontend Dashboard Web untuk Prototype Sistem Operasional Pelabuhan (Vanilla JS ES Modules + Vanilla CSS)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test tests/**/*.test.js",
+    "test:ci": "node --test --experimental-test-coverage --test-reporter=spec tests/**/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

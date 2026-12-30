@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.deployments/
+backend/data/runtime-store.json
+.env
+*.log
+.DS_Store

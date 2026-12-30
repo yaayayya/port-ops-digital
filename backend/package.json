@@ -1,0 +1,16 @@
+{
+  "name": "port-ops-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend REST API untuk Prototype Sistem Operasional Pelabuhan & Mock API INSW (Node.js 22 built-in)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/**/*.test.js",
+    "test:ci": "node --test --experimental-test-coverage --test-reporter=spec tests/**/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

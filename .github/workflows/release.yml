@@ -1,0 +1,33 @@
+name: Semantic Versioning Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  validate-and-release:
+    name: Validate SemVer Tag & Create Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate tag matches VERSION file
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          FILE_VER="$(tr -d '[:space:]' < VERSION)"
+          if [ "$TAG_VER" != "$FILE_VER" ]; then
+            echo "Error: tag ($TAG_VER) tidak sama dengan isi berkas VERSION ($FILE_VER)"
+            exit 1
+          fi
+          echo "Tag v$TAG_VER cocok dengan berkas VERSION."
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            Rilis Semantic Versioning **${{ github.ref_name }}** untuk prototype Transformasi Digital Sistem Operasional Pelabuhan.
+            Catatan: Modul INSW menggunakan Mock API lokal (simulasi).

@@ -1,0 +1,22 @@
+{
+  "name": "port-ops-digital",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prototype Transformasi Digital Sistem Operasional Pelabuhan (Arsitektur Terpisah Frontend & Backend, Simulasi Mock API INSW, Zero External Runtime Dependencies)",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "node scripts/dev.js",
+    "test:backend": "npm --prefix backend run test:ci",
+    "test:frontend": "npm --prefix frontend run test:ci",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:report": "node scripts/generate-test-report.js",
+    "version:patch": "node scripts/bump-version.js patch",
+    "version:minor": "node scripts/bump-version.js minor",
+    "version:major": "node scripts/bump-version.js major",
+    "lint:check": "node scripts/check-syntax.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
